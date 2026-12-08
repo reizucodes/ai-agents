@@ -76,15 +76,19 @@ The default generated OpenCode adapter set is the canonical 16-role set defined 
 
 `project-manager` is generated with `mode: primary`. The other 15 are `mode: subagent`.
 
-Do not generate runtime-native framework specialist adapters. Persona files at `.ai/agents/personas/{laravel,fastapi,node-express,python,react,vue}.md` are NEVER generated as `.opencode/agents/*.md`; they are loaded on demand by `backend-developer`, `frontend-developer`, and `web-designer` per the persona inheritance rules.
+Do not generate runtime-native persona adapters. Files discovered under
+`.ai/agents/personas/*.md` are NEVER generated as `.opencode/agents/*.md`; compatible
+runtime workers load them on demand from metadata.
 
 ## Persona Inheritance
-For `backend-developer`, `frontend-developer`, and `web-designer`, the adapter body must include a directive that the agent loads `.ai/agents/personas/<stack>.md` on demand:
-- `backend-developer`: laravel, fastapi, node-express, python
-- `frontend-developer`: react, vue
-- `web-designer`: react, vue (when surface renders through a JS framework)
+For every canonical role named by persona `runtime_roles` metadata, the adapter body
+must direct the worker to consume and validate the parent-built per-surface packet,
+obey the read-only `persona-acknowledgement` versus implementation stage, and return the
+canonical durable compliance report. The worker may inspect metadata to validate the
+packet but must not silently replace it.
 
-Persona files are never copied into the adapter body and never generated as `.opencode/agents/*.md`.
+Persona files and rule content are never copied into the adapter body and are never
+generated as `.opencode/agents/*.md`.
 
 ## Validation Rules
 1. exactly 16 outputs under `.opencode/agents/`, names match `.ai/execution/adapter-role-mapping.md`
@@ -99,7 +103,7 @@ Persona files are never copied into the adapter body and never generated as `.op
 10. `mode: primary` only on `project-manager`; all others `mode: subagent`
 11. body includes canonical-first required statements
 12. no full canonical-role duplication
-13. persona inheritance directive present for `backend-developer`, `frontend-developer`, `web-designer`
+13. persona inheritance directive present for every role named by discovered persona metadata
 14. names map to canonical runtime roles only
 15. body states the child is not the main session
 16. body requires reading `.ai/agents/runtime/<role>.md` before role work

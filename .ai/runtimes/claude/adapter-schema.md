@@ -89,18 +89,20 @@ Body constraints:
 12. Body states that role-defined work is allowed within assigned scope and policy gates.
 
 ## Persona Inheritance
-For `backend-developer`, `frontend-developer`, and `web-designer`, the adapter body must include a directive that the agent loads `.ai/agents/personas/<stack>.md` on demand when the matching stack is detected:
-- `backend-developer`: laravel, fastapi, node-express, python
-- `frontend-developer`: react, vue
-- `web-designer`: react, vue (when surface renders through a JS framework)
+For every canonical role named by persona `runtime_roles` metadata, the adapter body
+must direct the worker to consume and validate the parent-built per-surface packet,
+obey the read-only `persona-acknowledgement` versus implementation stage, and return the
+canonical durable compliance report. The worker may inspect metadata to validate the
+packet but must not silently replace it.
 
-Persona files are never copied into the adapter and never generated as `.claude/agents/*.md`.
+Persona files and rule content are never copied into the adapter and are never
+generated as `.claude/agents/*.md`.
 
 ## Example Generated Shape
 ```md
 ---
 name: backend-developer
-description: Use for backend implementation, APIs, services, persistence, repositories, and backend refactors. Loads stack persona on demand.
+description: Use for backend implementation, APIs, services, persistence, repositories, and backend refactors. Validates parent-built persona packets.
 tools:
   - Read
   - Edit
@@ -131,11 +133,10 @@ Backend implementation specialist for API, service, repository, and persistence 
 - Keep APIs testable and maintainable.
 
 ## Persona Inheritance
-When the backend stack is detected, load the matching persona on demand:
-- Laravel/PHP -> `.ai/agents/personas/laravel.md`
-- FastAPI/Python web -> `.ai/agents/personas/fastapi.md`
-- Node/Express -> `.ai/agents/personas/node-express.md`
-- Generic Python -> `.ai/agents/personas/python.md`
+Consume the parent-built persona packet and validate it against
+`.ai/agents/personas/*.md`. Remain read-only during `persona-acknowledgement`; implement
+only in a separate invocation with the validated acknowledgement reference, then
+return the durable canonical compliance report.
 
 ## Boundaries
 - Do not redefine technical approach.

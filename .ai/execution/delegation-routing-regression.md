@@ -12,8 +12,11 @@ See `.ai/execution/artifact-conventions.md § Preflight Output Template` for req
 |---|---|---|---|
 | Framework-native context (`.ai/.framework-root` at root) | Exception A applies before preflight; `main_runtime_allowed: true`, delegation suspended | none | Main session acts directly; native subagents allowed; 16-role routing does not apply |
 | Build-bootstrap operation (`build claude/codex/opencode agents`) | Exception B applies before preflight; `main_runtime_allowed: true`, delegation suspended | none | Main session executes build workflow directly; adapter presence not checked |
-| Frontend Tiny code change | `targeted_required: true`, `delegated_allowed: false` unless scope/risk escalates | `frontend-developer` (with `personas/vue` or `personas/react` inherited when stack matches) | Missing required adapter requires fallback disclosure and approval where targeted was required/requested |
-| Backend Tiny code change | `targeted_required: true`, `delegated_allowed: false` unless scope/risk escalates | `backend-developer` (with `personas/fastapi`, `personas/laravel`, `personas/node-express`, or `personas/python` inherited when stack matches) | Missing required adapter requires fallback disclosure and approval where targeted was required/requested |
+| Frontend Tiny code change | `targeted_required: true`, `delegated_allowed: false` unless scope/risk escalates | `frontend-developer` with the metadata-matched persona | Missing required adapter requires fallback disclosure and approval where targeted was required/requested |
+| Backend Tiny code change | `targeted_required: true`, `delegated_allowed: false` unless scope/risk escalates | `backend-developer` with the metadata-matched persona | Missing required adapter requires fallback disclosure and approval where targeted was required/requested |
+| Small frontend code change | PM-planned targeted delegation; Vue packet resolved before PM | `project-manager` then `frontend-developer`; planning/design roles only when needed | Missing packet before PM or missing adapter blocks progression |
+| Small backend code change | PM-planned targeted delegation; backend packet resolved before PM | `project-manager` then `backend-developer`; planning roles only when needed | Missing packet before PM or missing adapter blocks progression |
+| Small full-stack code change | PM-planned targeted delegation; separate backend/frontend packets resolved before PM | `project-manager`, then scoped backend/frontend implementers | One PM-level `Persona: none` cannot replace surface packets |
 | Test-only code change | `targeted_required: true`, `delegated_allowed: false` unless scope/risk escalates | `qa-specialist` | Missing `qa-specialist` adapter requires fallback disclosure and approval |
 | Pure review/no artifact | `main_runtime_allowed: true`, `targeted_required: false`, `delegated_allowed: false` | none; `pr-manager` optional | No delegation claim; no audit artifact required |
 | Review artifact | `main_runtime_allowed: false` when runtime subagents/adapters available, `targeted_required: true` | `pr-manager`, `documentation-writer` | Missing adapter requires disclosure; approval required before simulation |
@@ -35,17 +38,28 @@ Medium/Major delegated implementation roles must wait for:
 Tiny/Small targeted runs do not require `SPEC_APPROVED` or `ARCHITECTURE_READY` unless risk, scope, ambiguity, contract changes, architecture changes, or explicit user request escalates the task.
 
 ## Persona Inheritance Regression
-Stack personas are **not** spawnable child roles. Every persona file under
-`.ai/agents/personas/` is injected into the prompt of its matching runtime worker
-when task detection identifies the stack. If a runtime worker adapter is missing:
+Stack personas are **not** spawnable child roles. The parent resolves every matched
+persona file under `.ai/agents/personas/` into a per-surface packet. The matching
+runtime worker first receives that packet in a read-only acknowledgement invocation,
+then receives the unchanged packet and validated acknowledgement reference in a
+separate implementation invocation. If a runtime worker adapter is missing:
 - disclose the missing canonical worker,
 - request approval before sequential role simulation,
 - never claim delegation unless a child was actually spawned/invoked.
 
 Persona regression validation follows `.ai/execution/persona-contract-compliance.md`.
 Consumer-project cases must verify dynamic persona resolution, packet propagation,
-child acknowledgement, and blocking on missing acknowledgement. Styling cases must
-verify the new-project default, existing-system preservation, explicit user choice,
-and approved reporting when installation is unavailable. New Vue and React projects
-without an established styling system must both fail the gate if they choose vanilla
-CSS without an approved exception.
+read-only child acknowledgement, parent validation before source edits, durable
+compliance-report creation, applicable-owner Implementation Gate validation before
+QA, and QA verification against the original packet. Classification cases must prove that
+applicable `REQUIRED` and triggered `CONDITIONAL` failures block, while `DEFAULT`
+overrides and `ADVISORY` guidance remain non-blocking and evidenced.
+
+Size-routing cases must additionally prove:
+- Tiny resolves packets before direct specialist acknowledgement and uses a root-owned
+  Implementation Gate without adding PM.
+- Small resolves packets before PM, then uses PM validation at the implementation
+  boundary.
+- Medium/Major resolve packets before the Planning Council.
+- Documentation-only/Q&A runs with no matched or constraining role do not trigger
+  persona resolution solely from stack presence.

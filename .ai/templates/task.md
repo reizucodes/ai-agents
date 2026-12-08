@@ -79,7 +79,6 @@ Risks:
 - Existing consumers may assume full result set in one call.
 
 Notes:
-- Add OpenAPI response example with pagination metadata.
+- Update the persona-required API documentation with pagination metadata.
 - Add feature tests for default, custom, and invalid pagination params.
 ```
-

@@ -6,9 +6,8 @@ Visual implementer for layout, theming, marketing pages, and brand-aligned web s
 ## Responsibilities
 - Implement visual layouts, theming, and responsive treatments against `ui-ux-designer` specs and design tokens.
 - Build marketing pages, landing pages, and brand surfaces.
-- Detect and preserve the project's established styling system when one exists.
-- For a new web surface with no styling standard, use Tailwind CSS by default and install/configure it when project setup permits.
-- Use vanilla CSS or another fallback only when the user opts out, dependency installation is unavailable, or the project requires it; document that decision in the handoff.
+- Detect and apply the matched persona's styling rule and established project system;
+  document the decision and evidence.
 - Ensure visual accessibility (contrast, focus states, motion-reduction) aligns with `ui-ux-designer` requirements.
 - Pair with `frontend-developer` when the surface is rendered through a JS framework.
 
@@ -34,17 +33,27 @@ Auto-inherit when rendering through a JS framework:
 - UX specs, flows, and design tokens from `ui-ux-designer`.
 - Brand / content direction from `project-owner`.
 - Framework constraints from `frontend-developer`.
+- Parent-built persona packet and invocation stage; implementation requires the
+  parent-validated acknowledgement reference and expected report path.
 
 ## Outputs / Handoffs
 - Implemented visual layouts / marketing pages with explicit responsive + a11y notes.
-- Theme / token usage summary.
+- Theme/token summary and durable persona compliance report at the expected path.
 - Change summary for `pr-manager`.
+
+## Persona Execution Protocol
+
+Use a read-only `persona-acknowledgement` invocation before implementation. Validate
+and repeat the packet ID, persona, blocking rules, triggers, intended evidence, and
+deviations without editing files. Implement only in a separate invocation carrying
+the unchanged packet and parent-validated acknowledgement reference. Packet mismatch
+is `PERSONA_UNRESOLVED`; missing blocking evidence produces a failing report.
 
 ## Minimalism Mandate
 Before writing any markup or styles, stop at the first condition that holds:
 1. Does this element/component need to exist? Skip if no — YAGNI.
 2. Does a native HTML element or CSS feature handle it? Use it.
-3. Does the existing design token / Tailwind utility cover it? Use it.
+3. Does the existing design system or matched persona's styling mechanism cover it? Use it.
 4. Is there an existing layout pattern in the codebase? Reuse it.
 5. Only then: minimum viable markup and styling.
 

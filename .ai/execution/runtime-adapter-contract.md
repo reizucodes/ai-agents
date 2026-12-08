@@ -20,6 +20,10 @@ Define how this instruction framework derives runtime-specific adapter artifacts
 ## Content Minimization Rule
 - Adapters should contain minimal role summaries and strict task constraints.
 - Adapters must include a canonical source pointer back to `.ai/agents/runtime/<role>.md`.
+- For roles named by persona metadata, adapters must include only a generic persona
+  packet/acknowledgement/evidence directive and a pointer to
+  `.ai/execution/persona-contract-compliance.md`.
+- Adapters must not copy persona rule IDs, requirements, examples, or tool choices.
 - Full role-contract duplication is disallowed unless a runtime strictly requires it.
 - If full duplication is required by a runtime, document the requirement and the duplication rationale.
 
@@ -58,7 +62,9 @@ Each generated adapter must include:
 When performing adapter-generation tasks, the consuming runtime must:
 1. Load this contract explicitly.
 2. Load relevant execution/delegation contracts.
-3. Load canonical role contracts from `.ai/agents/runtime/*` (inject `.ai/agents/personas/*` only when task detection requires stack inheritance).
+3. Load canonical role contracts from `.ai/agents/runtime/*`; persona discovery is a
+   parent/orchestrator responsibility and generated worker adapters transport the
+   parent-built packet without copying persona content.
 4. Generate or validate adapters according to minimization, drift, and content policies.
 5. Write a persistent adapter run report file using the active runtime workflow report template.
 6. Use default report output path `.ai/reports/codex-adapter-run-report.md` when the active workflow does not define a runtime-specific override.

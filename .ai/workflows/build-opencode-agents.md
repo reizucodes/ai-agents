@@ -75,7 +75,7 @@ Without that exact override intent, framework-source generation remains blocked.
 - `AGENTS.md` and `.ai/*` remain canonical.
 - `.opencode/agents/*.md` are generated OpenCode runtime adapters only.
 - Canonical adapter sources are `.ai/agents/runtime/*.md` (exactly 16 files).
-- `.ai/agents/personas/*.md` are NEVER adapter sources. They are inheritance-only skill docs loaded on demand by matching runtime agents.
+- `.ai/agents/personas/*.md` are NEVER adapter sources. They are inheritance-only skill docs resolved by the parent into packets; matching workers read them only to validate the received packet and stage.
 - `.ai/execution/adapter-role-mapping.md` is the authoritative 16-role list.
 
 ## Required Loaded Contracts
@@ -101,11 +101,9 @@ Generate exactly 16 adapters at `.opencode/agents/<role>.md`, with filenames mat
 Build workflow MUST refuse to generate any adapter whose name is not in this list. Build workflow MUST NOT generate adapters from `.ai/agents/personas/*`.
 
 ## Persona Inheritance Documentation
-For the three inheriting roles, the generated adapter's body must describe how the agent loads persona files on demand when task detection matches a stack:
-
-- `backend-developer`: load `.ai/agents/personas/{laravel,fastapi,node-express,python}.md` on demand when the matching backend stack is detected.
-- `frontend-developer`: load `.ai/agents/personas/{react,vue}.md` on demand when the matching frontend framework is detected.
-- `web-designer`: load `.ai/agents/personas/{react,vue}.md` on demand when the rendered web surface uses the matching JS framework.
+For every role named by persona `runtime_roles` metadata, generated adapter bodies
+describe parent-built packet validation, the read-only `persona-acknowledgement` stage, the
+separate authorized implementation stage, and durable compliance evidence.
 
 Persona files are NEVER copied into the adapter body and are NEVER emitted as `.opencode/agents/*.md`.
 
@@ -155,7 +153,7 @@ Each generated adapter must:
    - ownership boundaries
    - deliverables and required artifacts (per `.ai/execution/artifact-conventions.md`)
    - delegation contract
-   - persona inheritance directive (only for `backend-developer`, `frontend-developer`, `web-designer`)
+   - persona inheritance directive for every role named by discovered persona metadata
    - references to `.ai/policies/approval-levels.md`, `.ai/policies/quality-gates.md`, `.ai/policies/risk-classification.md`, `.ai/policies/definition-of-done.md`, `.ai/policies/secrets-management.md`
 
 ## Approval and Gate Model
@@ -186,7 +184,7 @@ Generated adapters must also:
 9. `mode: primary` only on `project-manager`; all others `mode: subagent`.
 10. Canonical-first statement check.
 11. No full canonical-role duplication.
-12. Persona inheritance directive present for `backend-developer`, `frontend-developer`, `web-designer`.
+12. Persona inheritance directive present for every role named by discovered persona metadata.
 13. Forbidden-artifact absence check:
     - `test ! -d node_modules`
     - `test ! -f package.json`

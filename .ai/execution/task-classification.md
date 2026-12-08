@@ -62,6 +62,16 @@ When to delegate vs. main-only.
 | Major feature / refactor | Main session spawns `project-manager`; PM runs full Planning Council with proposal approval gate before implementation |
 | Required worker unavailable | Disclose gap, request approval before sequential simulation; honor `no subagent` / `main only` |
 
+## Persona Preflight Ordering
+
+After classification and before the first role spawn, infer anticipated implementation
+surfaces and roles from the prompt, repository, risk, and established conventions. If
+a persona-matched role is anticipated, or a planning/design role can constrain that
+surface, resolve the per-surface persona packet now. Do not wait for PM to produce a
+Spawn Plan: Small/Medium/Major PM receives the parent-resolved packets as input. Tiny
+direct-spawn work receives the packets before its read-only specialist
+acknowledgement.
+
 Rejection rules (full delegated mode):
 - Tiny/Small single-surface with no parallelism benefit.
 - Heavily coupled changes likely to conflict.

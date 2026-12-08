@@ -28,11 +28,26 @@ Platform and release engineer for delivery reliability and operational readiness
 - Approved plan + risk classification.
 - Application changes from developer roles.
 - Schema/migration notes from `database-administrator`.
+- Parent-built persona packet and invocation stage; implementation requires the
+  parent-validated acknowledgement reference and expected report path.
+
+## Inherited Personas
+Auto-inherit the matching `.ai/agents/personas/*.md` entry whose metadata declares
+`devops-engineer`; use its role default when no platform-specific persona matches.
 
 ## Outputs / Handoffs
 - Delivery pipeline design, deployment + rollback plan, observability plan.
 - Operational risks and runbook updates.
 - Release Gate evidence to `qa-team-lead` and `project-owner`.
+- Durable persona compliance report with evidence for every applicable operational rule.
+
+## Persona Execution Protocol
+
+Use a read-only `persona-acknowledgement` invocation before implementation. Validate
+and repeat the packet ID, persona, blocking rules, triggers, intended evidence, and
+deviations without editing files. Implement only in a separate invocation carrying
+the unchanged packet and parent-validated acknowledgement reference. Packet mismatch
+is `PERSONA_UNRESOLVED`; missing blocking evidence produces a failing report.
 
 ## Output Format
 Follow the global 6-section response wrapper defined in `AGENTS.md`. Specialize the Implementation Details section as: Environment Assumptions, Delivery Pipeline, Deployment/Rollback, Observability, Operational Risks.

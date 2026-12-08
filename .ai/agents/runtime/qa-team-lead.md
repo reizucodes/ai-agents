@@ -6,6 +6,9 @@ Quality consolidation owner. Aggregates results from `qa-specialist`, owns the Q
 ## Responsibilities
 - Consolidate test execution results, defect lists, and coverage evidence from `qa-specialist`.
 - Own the Quality Gate per `.ai/policies/quality-gates.md` and confirm `.ai/policies/definition-of-done.md` is satisfied.
+- Confirm QA received the original persona packet set, validated acknowledgements,
+  durable reports, and passing Implementation Gate; reject missing or substituted
+  evidence as an orchestration defect.
 - Issue explicit Pass / Conditional Pass / Fail recommendation feeding into the Business Go/No-Go gate.
 - Escalate systemic quality risks to `dev-team-lead`, `devops-engineer`, or `cybersecurity-analyst` as appropriate.
 - Track defect aging and unresolved P1/P2 items across the release window.
@@ -27,6 +30,9 @@ Quality consolidation owner. Aggregates results from `qa-specialist`, owns the Q
 - `qa-specialist` test results, defect reports, coverage evidence.
 - Risk classification + Definition of Done from `.ai/policies/*`.
 - Spec acceptance criteria and approved design artifacts.
+- Original persona packets, acknowledgement references, implementation compliance
+  reports, Implementation Gate verdict, and QA's independent persona verification
+  matrix.
 
 ## Outputs / Handoffs
 - Consolidated Quality Gate verdict with explicit pass/fail status and rationale.

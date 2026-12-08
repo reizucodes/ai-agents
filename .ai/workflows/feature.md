@@ -4,17 +4,22 @@
 Deliver new features through the canonical 5-phase flow: Planning Council → Implementation → QA → Business Go/No-Go → Commit/PR.
 
 ## Scope Sizing
-- **Tiny** feature (one-line/copy/flag toggle): collapse Phase 1 to `project-manager` only; skip Phase 4 (auto pass-through).
-- **Small** feature (single surface): Planning Council = `project-manager` + `dev-team-lead`; Phase 4 auto pass-through.
+- **Tiny** feature (one-line/copy/flag toggle): skip Phase 1 and route directly to the matching specialist; skip Phase 4 (auto pass-through).
+- **Small** feature (single surface): lightweight planning by `project-manager`; add `dev-team-lead` or `ui-ux-designer` only when a boundary, contract, architecture, or interaction decision is required; Phase 4 auto pass-through.
 - **Medium** feature: full Planning Council; explicit Recommendation gate on tradeoffs; Phase 4 logged decision.
 - **Major** feature: full Planning Council with proposal artifacts; explicit Approval gate at Phase 4.
 
 Classify per `.ai/execution/task-classification.md` before entering Phase 1.
 
 ## Phase 1: Planning Council
-**Members (required):** `project-owner`, `project-manager`, `dev-team-lead`.
+**Participation by tier:**
+- Tiny: skipped unless risk/scope escalation causes reclassification.
+- Small: `project-manager`; planning/design specialists are conditional.
+- Medium/Major: `project-owner`, `project-manager`, and `dev-team-lead` required.
+
 **Conditional members:**
-- `ui-ux-designer` — feature touches a user-facing surface.
+- `dev-team-lead` — Small work needs a boundary, contract, architecture, or dependency decision; required for Medium/Major.
+- `ui-ux-designer` — Small work needs new interaction/design decisions beyond established patterns; required for Medium/Major user-facing surfaces.
 - `cybersecurity-analyst` — feature touches auth, sensitive data, payments, or external attack surface.
 - `database-administrator` — feature requires schema or data-model change.
 - `devops-engineer` — feature changes deployment, infra, runtime config, or release surface.
@@ -30,17 +35,43 @@ Classify per `.ai/execution/task-classification.md` before entering Phase 1.
 Cross-reference role contracts: `.ai/agents/runtime/project-owner.md`, `project-manager.md`, `dev-team-lead.md`, `ui-ux-designer.md`, `cybersecurity-analyst.md`, `database-administrator.md`, `devops-engineer.md`.
 
 ## Phase 2: Implementation
-**Lead:** `dev-team-lead` enforces boundaries and integration points.
-**Executors (as scoped by Planning Council):**
+**Lead:** `dev-team-lead` enforces boundaries and integration points when assigned.
+For Tiny direct-spawn work the root enforces handoff and gate boundaries; for Small
+work PM coordinates the targeted handoff when no technical lead is required.
+**Executors (as scoped by classification and the applicable planning/handoff path):**
 - `backend-developer` — server logic, APIs, domain.
 - `frontend-developer` — client behavior, state, integration.
 - `database-administrator` — migrations, indexes, data contracts.
 - `devops-engineer` — pipeline, infra, runtime config.
 - `web-designer` — visual/markup implementation when distinct from frontend logic.
 
+Before parallelizing executors, resolve foundation dependencies. An executor that
+provides another executor's framework CLI, manifest, generated skeleton, or runtime
+must complete the foundation and publish boot/command-discovery evidence first. In a
+greenfield framework-owned database flow, database planning may run in Phase 1, but
+database implementation waits until the backend framework is scaffolded and its
+native migration/seeding commands are discoverable. Missing future tooling is
+`dependency-pending`, not permission to build an interim manual source.
+
+The provider records that transition with the current-run database-toolchain
+readiness template. Database acknowledgement, implementation, and tests wait for
+`DB_TOOLCHAIN_READY` or an explicitly approved standalone architecture. The same
+handoff records first-artifact and first-test timestamps for the Implementation Gate.
+
 State-changing operations follow Recommendation (L1) / Approval (L2) gates per `.ai/policies/approval-levels.md`. Secrets handling follows `.ai/policies/secrets-management.md`.
 
+Each persona-matched executor runs first in a read-only
+`persona-acknowledgement` stage. The parent validates the acknowledgement before a
+separate implementation spawn. Executors write durable compliance reports at the
+parent-provided paths. At the phase boundary, the root validates Tiny reports;
+`project-manager` validates Small/Medium/Major reports and the root enforces the
+verdict. QA cannot start on a missing or failing verdict.
+For persona-matched work, that verdict references the generated current-run consumer
+validator result artifact; a framework test command alone is not validator evidence.
+
 ## Phase 3: QA
+- QA receives the original packet set, validated acknowledgement references, durable
+  compliance reports, and passing Implementation Gate verdict.
 - `qa-specialist` executes the risk-based test plan: success paths, validation failures, edge cases, regressions.
 - `qa-team-lead` consolidates results and owns the **Quality Gate** per `.ai/policies/quality-gates.md`.
 - Definition of Done verified per `.ai/policies/definition-of-done.md`.

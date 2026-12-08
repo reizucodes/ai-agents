@@ -12,12 +12,10 @@ Planning Council -> Implementation -> QA -> Business Go/No-Go -> Commit/PR.
 - **Commit/PR subagents**: `pr-manager` (owns handoff), `documentation-writer`, `doc-team-lead`
 
 ## Persona Inheritance (Not Delegation)
-Stack knowledge is delivered through persona inheritance, not separate workers.
-- `backend-developer` loads `.ai/agents/personas/{laravel,fastapi,node-express,python}.md` on demand.
-- `frontend-developer` loads `.ai/agents/personas/{react,vue}.md` on demand.
-- `web-designer` loads `.ai/agents/personas/{react,vue}.md` on demand.
-
-There is no separate `vue`, `react`, `laravel`, `fastapi`, `node-express`, or `python` runtime adapter to delegate to.
+Persona knowledge is inherited, not delegated. The root resolves compatible
+`.ai/agents/personas/*.md` files into per-surface packets. Matching runtime roles read
+the canonical persona to validate the received packet and invocation stage. No
+persona becomes a separate runtime adapter.
 
 ## Delegation Model
 - Primary agent (`project-manager`) delegates via OpenCode subagent/task capability.

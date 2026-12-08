@@ -25,7 +25,7 @@ Required refusal response:
 - `AGENTS.md` and `.ai/*` remain canonical.
 - `.codex/agents/*.toml` are generated Codex adapters only.
 - Canonical adapter sources are `.ai/agents/runtime/*.md` (exactly 16 files).
-- `.ai/agents/personas/*.md` are NEVER adapter sources. They are inheritance-only skill docs loaded on demand by matching runtime agents.
+- `.ai/agents/personas/*.md` are NEVER adapter sources. They are inheritance-only skill docs resolved by the parent into packets; matching workers read them only to validate the received packet and stage.
 - Generated adapters must not replace canonical role contracts.
 - Codex subagents still require explicit runtime invocation.
 - `.ai/execution/adapter-role-mapping.md` is the authoritative 16-role list.
@@ -67,11 +67,10 @@ The 16 adapter filenames are fixed by `.ai/execution/adapter-role-mapping.md`:
 Build workflow MUST refuse to generate any adapter whose name is not in this list. Build workflow MUST NOT generate adapters from `.ai/agents/personas/*`.
 
 ## Persona Inheritance Documentation
-For the three inheriting roles, the generated adapter's `developer_instructions` must describe how the agent loads persona files on demand when task detection matches a stack:
-
-- `backend-developer`: when working in a Laravel/PHP, FastAPI/Python, Node/Express, or generic Python backend, load `.ai/agents/personas/<stack>.md` for stack-specific patterns before performing the change.
-- `frontend-developer`: when working in a React or Vue codebase, load `.ai/agents/personas/<stack>.md`.
-- `web-designer`: when the surface renders through React or Vue, load `.ai/agents/personas/<stack>.md`.
+For every role named by persona `runtime_roles` metadata, generated
+`developer_instructions` describe parent-built packet validation, the read-only
+`persona-acknowledgement` stage, the separate authorized implementation stage, and durable
+compliance evidence.
 
 Persona inheritance is a runtime directive. Persona files are NEVER copied into the adapter body and are NEVER emitted as `.codex/agents/*.toml`.
 
@@ -133,7 +132,7 @@ You may execute the work your role and assigned scope require, subject to
 .ai/policies/approval-levels.md and other applicable policies.
 
 <short runtime-specific role summary, including delegation contract, ownership boundaries, deliverables,
-and (for backend-developer, frontend-developer, web-designer) persona inheritance directive>
+and metadata-driven persona inheritance when the role is compatible>
 """
 ```
 
@@ -145,7 +144,11 @@ Runtime-specific summary requirements (keep concise):
 - Deliverables: worker states required outputs and artifacts per `.ai/execution/artifact-conventions.md`.
 - Delegation contract: parent/main must delegate matching work; worker owns delegated implementation; worker must not silently return ownership; worker must not collapse into orchestration behavior.
 - Phase placement: state which of the 5 phases the worker participates in.
-- Persona inheritance directive (only for `backend-developer`, `frontend-developer`, `web-designer`).
+- Persona inheritance directive for every role named by discovered persona metadata.
+- For persona-matched work, the exact phrase `persona-acknowledgement` and
+  `read-only` requirement, plus the separate authorized implementation-stage and
+  durable-evidence requirement. These tokens are part of the generated-adapter
+  protocol and must not be paraphrased.
 - Display rule: `<nickname> [<canonical-role>]`.
 
 4. Include required generated metadata header (machine-readable comments) per `.ai/runtimes/codex/adapter-schema.md`:
@@ -173,7 +176,7 @@ Run validation using `.ai/execution/adapter-drift-validation.md` and `.ai/runtim
 12. Reserved-name/collision validation.
 13. Nickname quality/collision validation when `nickname_candidates` are provided.
 14. Display-name contract validation (`<nickname> [<canonical-role>]`).
-15. Persona inheritance directive present for `backend-developer`, `frontend-developer`, `web-designer`.
+15. Persona inheritance directive present for every role named by discovered persona metadata.
 16. Orchestration bootstrap presence/content validation at `.ai/runtimes/codex/orchestration-bootstrap.md`.
 
 ## Drift-Check Steps

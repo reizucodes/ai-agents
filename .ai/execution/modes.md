@@ -73,12 +73,17 @@ Full orchestration mode for Medium/Major work.
 Spawn only the minimal relevant specialist(s).
 
 - **When**: classified work needs one or more specialists; full Medium/Major planning is unnecessary or already complete; runtime subagents + role adapters available.
-- **Who participates**: parent/main as orchestrator + the targeted specialist(s) only.
-- **Notes**: parent does not silently collapse specialist work into itself. Tiny/Small targeted runs do not require `SPEC_APPROVED` / `ARCHITECTURE_READY` unless risk/scope escalates.
+- **Who participates**: Tiny uses parent/main as orchestrator plus the targeted
+  specialist(s). Small first uses `project-manager` for lightweight planning, then
+  parent/main plus the targeted specialist(s); add technical/design roles only when
+  their decisions are required.
+- **Notes**: parent does not silently collapse specialist work into itself. Tiny/Small targeted runs do not require `SPEC_APPROVED` / `ARCHITECTURE_READY` unless risk/scope escalates. Persona packets are resolved before the first specialist or planning role that can constrain the matched surface.
 
 ## Mode Selection Priority
 1. Prefer delegation-first routing by default.
 2. Classify before selecting planning depth and delegation.
-3. Use targeted delegation automatically for code-changing Tiny/Small and for artifact-generating review tasks when capability is available.
+3. Use direct targeted delegation for code-changing Tiny work and PM-planned targeted
+   delegation for code-changing Small work; use targeted delegation for
+   artifact-generating review tasks when capability is available.
 4. Escalate to Mode B when capability + adapters + task fit + planning gates all match.
 5. Reject Mode B when eligibility checks fail, even if targeted is still required.

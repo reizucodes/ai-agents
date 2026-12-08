@@ -33,15 +33,33 @@ Parent may adjust order if dependencies require, but must preserve traceability.
   - parent/orchestrator consolidated planning outputs,
   - user approval was requested,
   - user approval was explicit,
+  - the proposal artifact records `approved`, its approval reference, approver, and
+    timestamp, and its scope baseline ID matches implementation handoffs,
+  - every explicit user requirement is traceable and every deferred, excluded, or
+    changed requirement has explicit approval,
   - implementation started only after explicit approval,
   - targeted/delegated used subagents when supported,
   - scoped specialist outputs/reports are present for delegated specialists when subagents were used,
+  - persona-matched implementation used separate read-only acknowledgement and
+    implementation invocations,
+  - each implementation invocation carried the unchanged packet and validated
+    acknowledgement reference,
+  - all expected durable persona compliance reports are present,
+  - PM recorded a passing Implementation Gate before QA was spawned,
+  - Medium/Major Implementation Gate evidence includes an independent read-only
+    source review; PM did not repair worker-authored evidence into a pass,
+  - QA independently verified the original packet set and worker evidence,
   - main agent remained orchestrator.
 
 ## Validation Requirements
 - Validate acceptance criteria against selected workflow.
 - Validate security/approval requirements for risk class.
 - Validate test evidence and known gaps.
+- Validate persona report completeness and consistency against canonical persona rule
+  catalogs; a formatter/build/test pass does not override architecture, readability,
+  accessibility, or test-depth defects.
+- Validate the final run report matches the implementation run ID, records whether the
+  run changed code, and closes both successful and blocked code-changing runs.
 
 ## Final Output Requirements
 Parent must state:

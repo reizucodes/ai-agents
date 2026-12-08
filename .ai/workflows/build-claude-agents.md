@@ -25,7 +25,7 @@ Required refusal response:
 - `AGENTS.md` and `.ai/*` remain canonical.
 - `.claude/agents/*.md` are generated Claude runtime adapters only.
 - Canonical adapter sources are `.ai/agents/runtime/*.md` (exactly 16 files).
-- `.ai/agents/personas/*.md` are NEVER adapter sources. They are inheritance-only skill docs loaded on demand by matching runtime agents.
+- `.ai/agents/personas/*.md` are NEVER adapter sources. They are inheritance-only skill docs resolved by the parent into packets; matching workers read them only to validate the received packet and stage.
 - Generated adapters are build artifacts and must not replace canonical role contracts.
 - `.ai/execution/adapter-role-mapping.md` is the authoritative 16-role list.
 
@@ -66,13 +66,14 @@ The 16 adapter filenames are fixed by `.ai/execution/adapter-role-mapping.md`:
 Build workflow MUST refuse to generate any adapter whose name is not in this list. Build workflow MUST NOT generate adapters from `.ai/agents/personas/*`.
 
 ## Persona Inheritance Documentation
-For the three inheriting roles, the generated adapter's body must describe how the agent loads persona files on demand when task detection matches a stack:
+For every role named by persona `runtime_roles` metadata, generated adapter bodies
+describe parent-built packet validation, the read-only `persona-acknowledgement` stage, the
+separate authorized implementation stage, and durable compliance evidence.
 
-- `backend-developer`: when working in a Laravel/PHP, FastAPI/Python, Node/Express, or generic Python backend, load `.ai/agents/personas/<stack>.md` for stack-specific patterns, conventions, and idioms before performing the change.
-- `frontend-developer`: when working in a React or Vue codebase, load `.ai/agents/personas/<stack>.md`.
-- `web-designer`: when the surface renders through React or Vue, load `.ai/agents/personas/<stack>.md`.
-
-Persona inheritance is documented in the adapter prompt as a directive ("load `.ai/agents/personas/<stack>.md` on demand when stack X is detected"). Persona files are NEVER copied into the adapter body and are NEVER emitted as `.claude/agents/*.md`.
+Persona inheritance is documented in the adapter prompt as a directive to consume and
+validate the parent-built packet, remain read-only during acknowledgement, and require
+a validated acknowledgement reference during implementation. Persona files are NEVER
+copied into the adapter body and are NEVER emitted as `.claude/agents/*.md`.
 
 ## Generation Process
 For each of the 16 canonical roles listed in `adapter-role-mapping.md`:
@@ -98,7 +99,7 @@ For each of the 16 canonical roles listed in `adapter-role-mapping.md`:
    - explicit statement that role-defined work is allowed within assigned scope and policy gates
    - role summary, responsibilities, boundaries, escalation, deliverables
    - delegation contract (worker owns delegated scope, does not silently return ownership)
-   - persona inheritance directive (only for `backend-developer`, `frontend-developer`, `web-designer`)
+   - persona inheritance directive for every role named by discovered persona metadata
    - references to surviving policies: `.ai/policies/approval-levels.md`, `.ai/policies/quality-gates.md`, `.ai/policies/risk-classification.md`, `.ai/policies/definition-of-done.md`, `.ai/policies/secrets-management.md`
 5. Add generated metadata block (HTML comment preferred) per `.ai/runtimes/claude/adapter-schema.md`:
    - `generated-by`
@@ -141,7 +142,7 @@ Adapters must not invent additional gate types or bypass the approval-levels con
 9. `tools` scoped per `.ai/runtimes/claude/tool-mapping.md`.
 10. Canonical source pointer present.
 11. No full canonical-role duplication.
-12. Persona inheritance directive present for `backend-developer`, `frontend-developer`, `web-designer`.
+12. Persona inheritance directive present for every role named by discovered persona metadata.
 13. Claude orchestration bootstrap presence/content validation.
 14. Child-scope guard present: adapter says it is not the main session.
 15. Canonical pre-read directive present.
