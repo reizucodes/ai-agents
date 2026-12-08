@@ -13,8 +13,15 @@ Preferred initialization order:
 7. Relevant policies, then the relevant workflow
 8. Target codebase inspection as needed
 
-`.ai/agents/personas/*.md` are NOT loaded at startup. They are discovered from
-self-declared metadata and inherited on demand by their compatible runtime role.
+`.ai/agents/personas/*.md` are NOT loaded at startup. After classification, the parent
+discovers them from self-declared metadata and resolves per-surface packets before the
+first matched or constraining role is spawned.
+
+Persona implementation rules live only in those files and use stable rule IDs with
+`REQUIRED`, `DEFAULT`, `CONDITIONAL`, or `ADVISORY` classification, explicit triggers,
+and evidence requirements. Shared contracts define discovery and enforcement, not
+stack implementation content. See `.ai/execution/persona-contract-compliance.md` and
+validate changes with `python3 tools/validate_persona_contracts.py`.
 
 Adapter-contract routing rule (skip on normal startup, load only when explicitly building/validating adapters):
 - `.ai/execution/runtime-adapter-contract.md`
@@ -72,16 +79,17 @@ Sixteen named workers, all under `.ai/agents/runtime/`:
 `backend-developer`, `cybersecurity-analyst`, `database-administrator`, `dev-team-lead`, `devops-engineer`, `doc-team-lead`, `documentation-writer`, `frontend-developer`, `junior-project-manager`, `pr-manager`, `project-manager`, `project-owner`, `qa-specialist`, `qa-team-lead`, `ui-ux-designer`, `web-designer`.
 
 `project-manager` runs as `primary`; the other 15 run as `subagent`. Stack knowledge
-lives in `.ai/agents/personas/*.md`, is inherited on demand by the metadata-declared
-compatible runtime role, and is never spawned as its own worker.
+lives in `.ai/agents/personas/*.md`, is resolved by the parent into per-surface
+packets, is validated by metadata-declared compatible runtime roles, and is never
+spawned as its own worker.
 
 ## Quick Start Matrix
 Artifact requirements come from `.ai/execution/artifact-conventions.md`.
 
 | Size | Examples | Participating Roles | Required Artifacts | Gates |
 |---|---|---|---|---|
-| Tiny | Typo, copy tweak, CSS nudge | `project-manager`, one implementer (`backend-developer` / `frontend-developer` / `web-designer`) | None beyond conversation output | Auto |
-| Small | Pagination, simple endpoint, minor bug fix | `project-manager`, `dev-team-lead`, one implementer, `qa-specialist` | None required | Auto + Recommendation if risky |
+| Tiny | Typo, copy tweak, CSS nudge | Root orchestrator + one matching implementer (`backend-developer` / `frontend-developer` / `web-designer`) | None beyond conversation output | Auto; root-owned Implementation Gate when persona-matched |
+| Small | Pagination, simple endpoint, minor bug fix | `project-manager`, one implementer, `qa-specialist`; add `dev-team-lead`/design roles only when required | None required | Auto + Recommendation if risky; PM validates Implementation Gate |
 | Medium | New module, cross-domain feature, sizeable API change | `project-manager`, `project-owner`, `dev-team-lead`, implementer(s) (`backend-developer`/`frontend-developer`/`database-administrator`), `qa-specialist`, `qa-team-lead`, `pr-manager` | `feature-spec.md`, run-report | Recommendation; Approval at Business Go/No-Go |
 | Major | New subsystem, breaking change, major refactor | Full Planning Council + Implementation + QA + Business Go/No-Go + `pr-manager`; add `ui-ux-designer` for UI surface | `feature-spec.md` + `technical-design.md` + run-report + proposal review package | Approval at Business Go/No-Go |
 | Security / Deploy | Authn/authz, payments, sensitive data, public API, file upload, schema change, release | Above + `cybersecurity-analyst` (security) and/or `devops-engineer` (deploy); `database-administrator` for schema | `threat-model.md` (security), `technical-design.md` + migration/rollback notes (schema), `release.md` workflow + run-report (deploy), PR description from `pr-manager` | Approval at Business Go/No-Go; secrets-management, quality-gates enforced |
@@ -90,10 +98,12 @@ Artifact requirements come from `.ai/execution/artifact-conventions.md`.
 All workflows follow the same 5-phase flow; phases collapse for lighter work.
 
 ### Tiny
-Planning Council collapses to `project-manager` -> implementer commits -> `pr-manager` summary.
+No Planning Council: root resolves any persona packet -> implementer acknowledgement
+and implementation -> root Implementation Gate -> optional review/PR summary.
 
 ### Small
-Planning Council (`project-manager` + `dev-team-lead`) -> implementer -> `qa-specialist` -> `pr-manager`.
+Lightweight `project-manager` planning (add technical/design roles only when needed) ->
+implementer -> PM Implementation Gate -> `qa-specialist` -> `pr-manager`.
 
 ### Medium
 Planning Council (`project-owner`, `project-manager`, `dev-team-lead`, `junior-project-manager` if requirements need clarification) -> Implementation under `dev-team-lead` -> `qa-specialist` + `qa-team-lead` -> Business Go/No-Go (`project-owner` + `project-manager`) -> `pr-manager` Commit/PR (with `documentation-writer` for docs).
@@ -116,7 +126,10 @@ Workflow entry points:
 `project-owner` defines vision and scope; `project-manager` owns orchestration and gate enforcement; `dev-team-lead` proposes technical approach; `junior-project-manager` runs requirements clarification when scope is fuzzy; `ui-ux-designer` joins when a UI surface is affected; `cybersecurity-analyst` joins for sensitive work. Output: scoped plan plus artifact requirements driven by risk class.
 
 ### Implementation
-`backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`, and `web-designer` execute under `dev-team-lead` boundaries. Stack work pulls in `.ai/agents/personas/*` as inherited context, not as a separate worker.
+`backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`,
+and `web-designer` execute within the root/PM handoff and `dev-team-lead` boundaries
+when a technical lead is assigned. Stack work receives parent-resolved persona
+packets, not a separate persona worker.
 
 ### QA
 `qa-specialist` executes test plans and validation; `qa-team-lead` consolidates results and owns the Quality Gate. Recommended on most work; skip only for trivial non-functional edits.

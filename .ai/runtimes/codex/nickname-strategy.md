@@ -46,7 +46,7 @@ Nickname candidates for the canonical 16-role runtime adapter set (see `.ai/exec
 | documentation-writer | `["Quill", "Echo"]` |
 | doc-team-lead | `["Codex", "Index"]` |
 
-Persona files at `.ai/agents/personas/*.md` (laravel, fastapi, node-express, python, react, vue) do not receive nicknames; they are not runtime adapters.
+Persona files at `.ai/agents/personas/*.md` do not receive nicknames; they are not runtime adapters.
 
 ## Collision and Quality Rules
 - Duplicate nickname within one generated adapter set is disallowed.

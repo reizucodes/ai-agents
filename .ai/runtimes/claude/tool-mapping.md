@@ -119,7 +119,9 @@ doc-team-lead:
 - If broader access is needed for a role, document the role-specific reason in run output.
 
 ## Persona Inheritance Note
-Persona files at `.ai/agents/personas/*.md` are read-only skill docs loaded on demand by `backend-developer`, `frontend-developer`, and `web-designer`. Personas do not have their own tool grants; the inheriting runtime role's tool grant applies.
+Persona files at `.ai/agents/personas/*.md` are read-only rule catalogs loaded on
+demand by compatible roles declared in persona metadata. Personas do not have their
+own tool grants; the inheriting runtime role's tool grant applies.
 
 ## Notes
 - Include `Bash` only where implementation, validation, or test execution reasonably requires it.

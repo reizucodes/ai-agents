@@ -1,7 +1,7 @@
 # Adapter Role Mapping Contract
 
 ## Purpose
-This file is the single canonical source of the 16-role list used by all runtime adapter generation workflows (`build-claude-agents`, `build-codex-agents`, `build-opencode-agents`). Every build workflow MUST consume this file as its authoritative role list. Build workflows MUST NOT generate adapters from `.ai/agents/personas/*` — those files are inheritance-only skill docs read on demand by matching runtime agents.
+This file is the single canonical source of the 16-role list used by all runtime adapter generation workflows (`build-claude-agents`, `build-codex-agents`, `build-opencode-agents`). Every build workflow MUST consume this file as its authoritative role list. Build workflows MUST NOT generate adapters from `.ai/agents/personas/*` — those files are inheritance-only skill docs resolved into parent-built packets and read by matching runtime agents only to validate the received packet.
 
 ## Scope
 - Applies only to runtime adapter generation and adapter drift validation tasks.
@@ -10,7 +10,8 @@ This file is the single canonical source of the 16-role list used by all runtime
 
 ## Canonical Rule
 - `.ai/agents/runtime/*.md` is the canonical source of runtime workers (16 files).
-- `.ai/agents/personas/*.md` is the canonical source of stack/persona skill docs (6 files) and is NEVER an adapter source.
+- `.ai/agents/personas/*.md` is the dynamically discovered canonical source of
+  stack/work-surface persona rules and is NEVER an adapter source.
 - Adapter generation must produce exactly one adapter per canonical runtime file, with matching filename (e.g. `backend-developer.md` -> `.claude/agents/backend-developer.md`).
 
 ## Canonical Runtime Role Set (16)

@@ -4,16 +4,18 @@
 Improve internal structure with no functional change, through the canonical 5-phase flow. `dev-team-lead` leads Planning Council; QA validates behavior parity.
 
 ## Scope Sizing
-- **Tiny** refactor (rename, extract local helper): Phase 1 = `dev-team-lead` only; Phase 4 auto.
-- **Small** refactor (single module reorganization): collapsed council; Phase 4 auto.
+- **Tiny** refactor (rename, extract local helper): skip Phase 1 and route directly to the matching specialist; Phase 4 auto.
+- **Small** refactor (single module reorganization): lightweight planning by `project-manager`; add `dev-team-lead` only when the refactor changes boundaries or internal contracts; Phase 4 auto.
 - **Medium** refactor (cross-module, internal API shape): full Planning Council with conditionals; Phase 4 logged decision.
 - **Major** refactor (architecture change, public API/contract change, service decomposition): full Planning Council with proposal; Phase 4 explicit Approval.
 
 Classify per `.ai/execution/task-classification.md`. If a refactor reveals behavior change is required, escalate to feature or bugfix workflow.
 
 ## Phase 1: Planning Council
-**Lead:** `dev-team-lead` (technical-direction owner).
-**Required members:** `dev-team-lead` + `project-manager`.
+**Participation by tier:**
+- Tiny: skipped unless risk/scope escalation causes reclassification.
+- Small: `project-manager`; `dev-team-lead` is conditional.
+- Medium/Major: `dev-team-lead` (technical-direction owner) + `project-manager`.
 **Conditional members:**
 - `project-owner` — refactor changes public API/contract, deprecates a feature, or has user-visible impact.
 - `database-administrator` — schema/data-model refactor.
@@ -33,7 +35,8 @@ Classify per `.ai/execution/task-classification.md`. If a refactor reveals behav
 Cross-reference: `.ai/agents/runtime/dev-team-lead.md`, `project-manager.md`, `project-owner.md`, `database-administrator.md`, `devops-engineer.md`, `cybersecurity-analyst.md`.
 
 ## Phase 2: Implementation
-**Lead:** `dev-team-lead`.
+**Lead:** `dev-team-lead` when assigned. Tiny direct-spawn work is root-orchestrated;
+Small targeted work is PM-coordinated when no technical lead is required.
 **Executors (scoped by surface):** `backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`, `web-designer`.
 
 Rules:
@@ -42,6 +45,10 @@ Rules:
 - No new tests of new behavior; existing tests must remain green.
 
 State-changing ops follow `.ai/policies/approval-levels.md`.
+
+Persona-matched executors first run a read-only acknowledgement invocation, then a
+separate implementation invocation after parent validation. The root validates Tiny
+compliance reports; PM validates Small/Medium/Major reports before QA.
 
 ## Phase 3: QA (Behavior Parity)
 - `qa-specialist` runs the full impacted regression suite, contract tests, and any characterization tests captured pre-refactor.

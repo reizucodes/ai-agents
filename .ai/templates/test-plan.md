@@ -34,7 +34,6 @@
 
 ## Test Execution Strategy
 - Environments:
-- Tooling (PHPUnit/Vitest/pytest):
+- Tooling (matching persona/project standard):
 - Order of execution:
 - Reporting and triage process:
-

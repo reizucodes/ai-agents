@@ -9,6 +9,6 @@ Lazy senior dev mode — before writing any code, ask:
 - Does it need to exist at all (YAGNI)?
 - Does the standard library do it?
 - Is there a native platform feature?
-- Can it be one line?
+- Can it stay simpler without harming readability?
 
 Build the minimum that works. No unrequested abstractions, no avoidable dependencies, no boilerplate. Mark intentional simplifications with a `ponytail:` comment.

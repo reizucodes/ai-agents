@@ -4,15 +4,18 @@
 Resolve defects through the canonical 5-phase flow with a lean default. QA always runs; Planning Council and Business Go/No-Go collapse unless the root cause crosses sensitive surfaces.
 
 ## Scope Sizing
-- **Tiny** fix (typo, isolated one-liner): Phase 1 = `project-manager` only (or skipped if root cause is obvious); Phase 4 auto.
-- **Small** fix (single module, no contract change): collapsed Planning Council; Phase 4 auto.
+- **Tiny** fix (typo, isolated one-liner): skip Phase 1 and route directly to the matching specialist; Phase 4 auto.
+- **Small** fix (single module, no contract change): lightweight planning by `project-manager`; add `dev-team-lead` only when root-cause or boundary decisions require it; Phase 4 auto.
 - **Medium** fix (multi-module, behavior change, regression risk): full collapsed council + conditionals; Phase 4 logged decision.
 - **Major** fix (security incident, data corruption, cross-service contract): full Planning Council with conditionals; Phase 4 explicit Approval.
 
 Classify per `.ai/execution/task-classification.md`. Reclassify after root cause is known.
 
 ## Phase 1: Planning Council
-**Default (collapsed) members:** `project-manager` + `dev-team-lead`.
+**Participation by tier:**
+- Tiny: skipped unless risk/scope escalation causes reclassification.
+- Small: `project-manager`; `dev-team-lead` is conditional.
+- Medium/Major: `project-manager` + `dev-team-lead`, expanded by the conditions below.
 
 **Expand when root cause touches:**
 - Schema or data model → add `database-administrator`.
@@ -35,6 +38,10 @@ Cross-reference: `.ai/agents/runtime/project-manager.md`, `dev-team-lead.md`, `d
 - `backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`, `web-designer` — only those whose surface contains the defect.
 
 Prefer minimal, reversible changes. State-changing ops follow `.ai/policies/approval-levels.md`. Secrets follow `.ai/policies/secrets-management.md`.
+
+Persona-matched executors first run a read-only acknowledgement invocation, then a
+separate implementation invocation after parent validation. The root validates Tiny
+compliance reports; PM validates Small/Medium/Major reports before QA.
 
 ## Phase 3: QA (Always Runs)
 - `qa-specialist` reproduces the original defect, verifies the fix, runs regression suite scoped to the affected surface and adjacent contracts.

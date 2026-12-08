@@ -17,13 +17,17 @@ See `.ai/execution/adapter-role-mapping.md` for the canonical 16-role set.
 Each child resolves to its canonical contract at `.ai/agents/runtime/<role>.md`.
 
 ## Persona Inheritance
-When a runtime worker operates on a codebase that matches a persona (e.g. `backend-developer` on a Laravel project), the worker inherits the relevant `.ai/agents/personas/<stack>.md` content. Persona files are not spawnable child roles; they augment the runtime worker's prompt only when task detection matches.
+When a runtime worker operates on a codebase that matches a persona (e.g.
+`backend-developer` on a Laravel project), the parent resolves the relevant
+`.ai/agents/personas/<stack>.md` content into a per-surface packet. Persona files are
+not spawnable child roles.
 
-The parent must resolve the persona before spawning and pass a persona packet with
-the exact path and applicable mandatory conventions. The child acknowledges that
-packet before editing. If the packet is missing or the child cannot acknowledge it,
-the child must stop and return the gap to the parent. This rule is runtime/harness
-agnostic.
+The parent first spawns the child in a read-only `persona-acknowledgement` stage with
+the complete packet. The child validates and acknowledges it without repository
+writes. The parent validates that response before a separate implementation spawn
+carrying the unchanged packet and acknowledgement reference. If either is missing or
+mismatched, the child stops. Matched implementers write durable compliance reports;
+PM validates them before QA. This rule is runtime/harness agnostic.
 
 ## Conditional Role Participation
 - `cybersecurity-analyst` — when risk/policy or auth/data boundary work requires it.
@@ -36,7 +40,7 @@ agnostic.
 ## Planning and Implementation Ordering
 - **Planning Council** runs first for Medium/Major: `project-owner` (vision/scope), `project-manager` (orchestration), `dev-team-lead` (technical approach), `ui-ux-designer` (if UI surface), `cybersecurity-analyst` (if sensitive).
 - **Proposal gate** — parent halts after planning and before implementation; required proposal artifacts must exist as repository files (see `.ai/execution/artifact-conventions.md`); explicit user approval required before any implementation role runs.
-- **Implementation roles** — `backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`, `web-designer` operate within `dev-team-lead` boundaries; may run in parallel only when ownership boundaries are explicit.
+- **Implementation roles** — `backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`, `web-designer` operate within `dev-team-lead` boundaries; may run in parallel only when ownership boundaries are explicit and neither role provides a framework, CLI, generated foundation, manifest, or runtime required by the other. Provider foundations run first and their readiness evidence gates dependent acknowledgements and implementation.
 - Tiny/Small targeted runs do not require `SPEC_APPROVED` / `ARCHITECTURE_READY` unless risk/scope escalates.
 - **QA phase** — `qa-specialist` executes; `qa-team-lead` consolidates and owns the Quality Gate.
 - **Business go/no-go** — `project-owner` (risk acceptance) + `project-manager` (release readiness).

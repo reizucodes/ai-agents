@@ -1,7 +1,7 @@
 # AI Agent Library
 
 ## Purpose
-A reusable, runtime-agnostic agent and workflow library for AI coding assistants (Claude Code, Codex, OpenCode). It defines 16 canonical roles, 6 inheritable stack personas, 4 workflows, and a small governance layer that move work from idea to commit with less manual coordination.
+A reusable, runtime-agnostic agent and workflow library for AI coding assistants (Claude Code, Codex, OpenCode). It defines 16 canonical roles, 8 inheritable technology personas, 4 workflows, and a governance layer for moving work from idea to commit.
 
 ## Installation
 ### Option 1: Bootstrap a New Project
@@ -31,6 +31,8 @@ opencode.json
 .claude/
 .codex/
 .opencode/
+tools/validate_persona_contracts.py
+tests/fixtures/persona_compliance_cases.json
 ```
 
 The framework `README.md` may be replaced with project-specific documentation.
@@ -44,6 +46,7 @@ Preview first:
 rsync -avh --dry-run --itemize-changes \
   --exclude='.DS_Store' \
   --exclude='.ai/.framework-root' \
+  --exclude='.claude/agents/' --exclude='.codex/agents/' --exclude='.opencode/agents/' \
   AGENTS.md \
   INDEX.md \
   CLAUDE.md \
@@ -61,6 +64,7 @@ Then perform the sync:
 rsync -avh \
   --exclude='.DS_Store' \
   --exclude='.ai/.framework-root' \
+  --exclude='.claude/agents/' --exclude='.codex/agents/' --exclude='.opencode/agents/' \
   AGENTS.md \
   INDEX.md \
   CLAUDE.md \
@@ -73,6 +77,31 @@ rsync -avh \
 ```
 
 Always run the dry-run command first. `.ai` intentionally does not use a trailing slash (in `rsync`, a trailing slash copies directory contents; no trailing slash copies the directory itself).
+
+For the one-stop installation and each runtime-specific installation below, also
+preview and install the validator and its fixture without replacing consumer tests:
+
+```bash
+rsync -avhnR tools/validate_persona_contracts.py tests/fixtures/persona_compliance_cases.json /path/to/existing-project/
+rsync -avhR tools/validate_persona_contracts.py tests/fixtures/persona_compliance_cases.json /path/to/existing-project/
+```
+
+For persona-matched implementation, create a current-run JSON plan at
+`artifacts/compliance/<run-id>/persona-plan.json` containing an array of objects
+with `persona`, `role`, and repository-relative `surface` fields. Include every
+planned implementation role, including roles that cannot be discovered from a
+manifest. From the consumer root run:
+
+```bash
+python3 tools/validate_persona_contracts.py --root . --consumer-root . \
+  --plan artifacts/compliance/<run-id>/persona-plan.json \
+  --validator-run-id <run-id> --run-scoped \
+  --write-validator-result artifacts/compliance/<run-id>/validator-result-001.md
+```
+
+Replace the placeholders with actual paths and the run ID. Each retry must use a
+new result filename. The plan is an approved packet inventory, not a replacement for
+persona resolution or its acknowledgement. A pass checks it against detected stacks.
 
 Included in the one-stop payload:
 - `AGENTS.md` is the canonical instruction source.
@@ -94,9 +123,11 @@ Use the runtime-specific install snippets below only when you intentionally want
 rsync -avh \
   --exclude='.DS_Store' \
   --exclude='.ai/.framework-root' \
+  --exclude='.claude/agents/' \
   AGENTS.md \
   INDEX.md \
   CLAUDE.md \
+  opencode.json \
   .ai \
   .claude \
   ../your-project/
@@ -113,8 +144,10 @@ Notes:
 rsync -avh \
   --exclude='.DS_Store' \
   --exclude='.ai/.framework-root' \
+  --exclude='.codex/agents/' \
   AGENTS.md \
   INDEX.md \
+  opencode.json \
   .ai \
   .codex \
   ../your-project/
@@ -125,12 +158,37 @@ Notes:
 - `.codex/agents/*.toml` is not installed by default.
 - Codex adapters are generated later through `build-codex-agents` (16 adapters).
 
+#### Test a fresh Codex project
+
+Run this from the `ai-agents` checkout that contains the files you want to test. A remote clone reflects the version committed to that remote.
+
+```bash
+smoke_project=$(mktemp -d /tmp/ai-agents-smoke.XXXXXX)
+rsync -aR --exclude='.DS_Store' --exclude='.ai/.framework-root' \
+  --exclude='.codex/agents/' \
+  AGENTS.md INDEX.md opencode.json .ai .codex \
+  tools/validate_persona_contracts.py tests/fixtures/persona_compliance_cases.json \
+  "$smoke_project/"
+git -C "$smoke_project" init -q
+cd "$smoke_project"
+test ! -e .ai/.framework-root
+python3 -B tools/validate_persona_contracts.py
+codex
+```
+
+1. Ask Codex to **build codex agents**. Check for 16 `.codex/agents/*.toml` files and `.ai/reports/codex-adapter-run-report.md`.
+2. Give it a small, disposable task such as: “Create `SMOKE.md` with a one-paragraph description of this test project. Limit the change to that file and report which named worker did the work. Do not commit.”
+3. Check that the named worker ran and that only the requested file changed during the task. If the runtime cannot invoke the named adapter, record that as a runtime issue. A generated adapter file alone does not establish successful delegation.
+
+This exercises the standard consumer setup and routing. Historical evaluation reports and per-run evidence are retained as local development artifacts and are not part of this branch's staged framework payload.
+
 ### OpenCode Runtime Installation
 
 ```bash
 rsync -avh \
   --exclude='.DS_Store' \
   --exclude='.ai/.framework-root' \
+  --exclude='.opencode/agents/' \
   AGENTS.md \
   INDEX.md \
   opencode.json \
@@ -175,9 +233,9 @@ Existing source code, Git history, CI/CD, and project documentation remain untou
 
 ## Agents
 
-The framework defines **16 canonical runtime roles** in `.ai/agents/runtime/` and **6 inheritable stack personas** in `.ai/agents/personas/`. The runtime files are the only source for adapter generation. Personas are read on demand and never spawned as adapters.
+The framework defines **16 canonical runtime roles** in `.ai/agents/runtime/` and **8 inheritable technology personas** in `.ai/agents/personas/`. The runtime files are the only source for adapter generation. Personas are read on demand and never spawned as adapters.
 
-Role groupings (full reference in [docs/agents.md](docs/agents.md)):
+Role groupings:
 
 - **Planning Council** — `project-owner`, `project-manager`, `junior-project-manager`, `dev-team-lead`, `ui-ux-designer`, `cybersecurity-analyst`
 - **Implementation** — `backend-developer`, `frontend-developer`, `database-administrator`, `devops-engineer`, `web-designer`
@@ -194,11 +252,11 @@ Four workflows, all following the same 5-phase flow:
 - `refactor.md` — internal improvement with behavior preserved
 - `release.md` — production rollout with rollback and monitoring
 
-Tiny work collapses Phase 1 to `project-manager` only. Major work runs the full Planning Council.
+Tiny work routes directly to the matching specialist and skips planning roles. Major work runs the full Planning Council.
 
 ## Artifact Requirements
 
-Artifacts are required only for major or sensitive work, per `.ai/execution/artifact-conventions.md`:
+The general artifacts below scale with the change. Persona-matched code changes also require the run-scoped persona evidence described in [artifact conventions](.ai/execution/artifact-conventions.md).
 
 | Work type | Required artifacts |
 |---|---|

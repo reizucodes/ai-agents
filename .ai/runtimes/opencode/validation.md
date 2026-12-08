@@ -26,8 +26,8 @@
 11. Verify generated OpenCode adapter scope matches the canonical 16-role set:
     - required generated set exists (validation fails if missing):
       `backend-developer`, `cybersecurity-analyst`, `database-administrator`, `dev-team-lead`, `devops-engineer`, `doc-team-lead`, `documentation-writer`, `frontend-developer`, `junior-project-manager`, `pr-manager`, `project-manager`, `project-owner`, `qa-specialist`, `qa-team-lead`, `ui-ux-designer`, `web-designer`
-    - persona-derived adapters MUST be absent (validation fails if present):
-      `laravel`, `fastapi`, `node-express`, `python`, `react`, `vue`
+    - every persona name discovered from `.ai/agents/personas/*.md` metadata is absent
+      from generated adapter names
     - no invented runtime-only role names exist
 12. Verify generated adapter frontmatter detection compatibility:
     - each generated adapter file starts with `---` on line 1
@@ -37,10 +37,8 @@
     - generated metadata block exists after frontmatter and includes canonical references (`canonical-source: .ai/agents/runtime/<name>.md`)
     - each generated subagent body states it is not the main session and may execute role-defined work within assigned scope and policy gates
     - each generated subagent body instructs the worker to read `.ai/agents/runtime/<role>.md` before performing role work
-13. Verify persona inheritance directives are present in inheriting adapters:
-    - `backend-developer.md` references `.ai/agents/personas/{laravel,fastapi,node-express,python}.md`
-    - `frontend-developer.md` references `.ai/agents/personas/{react,vue}.md`
-    - `web-designer.md` references `.ai/agents/personas/{react,vue}.md`
+13. For every role named by discovered persona metadata, verify its adapter contains
+    the generic metadata-discovery, acknowledgement, and compliance-evidence directive.
 14. Verify forbidden build side effects are absent:
     - `node_modules/` absent
     - `package.json` absent unless pre-existing and unrelated
@@ -66,9 +64,8 @@
   - 16-role parity check:
     - `comm -3 <(printf '%s\n' backend-developer cybersecurity-analyst database-administrator dev-team-lead devops-engineer doc-team-lead documentation-writer frontend-developer junior-project-manager pr-manager project-manager project-owner qa-specialist qa-team-lead ui-ux-designer web-designer | sort) <(ls -1 /path/to/consumer-project/.opencode/agents/*.md | xargs -n1 basename | sed 's/\\.md$//' | sort)`
     - `comm -3 <(printf '%s\n' backend-developer cybersecurity-analyst database-administrator dev-team-lead devops-engineer doc-team-lead documentation-writer frontend-developer junior-project-manager pr-manager project-manager project-owner qa-specialist qa-team-lead ui-ux-designer web-designer | sort) <(jq -r '.agent | keys[]' opencode.json | sort)`
-  - persona absence checks:
-    - `ls -1 /path/to/consumer-project/.opencode/agents | rg '^(laravel|fastapi|node-express|python|react|vue)\\.md$'` returns no output
-    - `jq -r '.agent | keys[]' opencode.json | rg '^(laravel|fastapi|node-express|python|react|vue)$' || true` returns no output
+  - persona absence check: derive persona names from frontmatter and confirm none are
+    present as generated adapter names or inline runtime-agent names
   - `head -1 /path/to/consumer-project/.opencode/agents/backend-developer.md | rg '^---$'`
   - `awk 'NR==1,/^---$/{print}' /path/to/consumer-project/.opencode/agents/backend-developer.md`
   - `grep 'canonical-source:' /path/to/consumer-project/.opencode/agents/*.md`

@@ -26,11 +26,18 @@ Owner of user flows, interaction patterns, accessibility, and design system toke
 ## Inputs
 - Spec + user stories from `project-owner`.
 - Constraints from `frontend-developer` on framework capabilities.
+- Complete persona packets for frontend and visual work surfaces the design can
+  constrain.
 
 ## Outputs / Handoffs
 - User flows, screen states, interaction specs, a11y criteria.
 - Design tokens / component conventions.
 - Handoff to `web-designer` (visual) and `frontend-developer` (implementation).
+
+The role receives downstream persona packets even when it is not listed in their
+`runtime_roles`. Styling, component, state, dependency, and accessibility decisions
+must remain compatible with those packets; contradictions are reported before
+implementation planning continues.
 
 ## Output Format
 Follow the global 6-section response wrapper defined in `AGENTS.md`. Specialize the Implementation Details section as: User Flows & States, Interaction & A11y Requirements, Design Tokens / Component Conventions, Open UX Decisions.

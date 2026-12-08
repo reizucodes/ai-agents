@@ -65,17 +65,21 @@ You may execute the work your role and assigned scope require, subject to
 .ai/policies/approval-levels.md and other applicable policies.
 
 <short runtime-specific role summary, including delegation contract, ownership boundaries,
-deliverables, and (for backend-developer, frontend-developer, web-designer) persona inheritance directive>
+deliverables, and metadata-driven persona inheritance when the role is compatible>
 """
 ```
 
 ## Persona Inheritance
-For `backend-developer`, `frontend-developer`, and `web-designer`, `developer_instructions` must include a directive that the agent loads `.ai/agents/personas/<stack>.md` on demand when the matching stack is detected:
-- `backend-developer`: laravel, fastapi, node-express, python
-- `frontend-developer`: react, vue
-- `web-designer`: react, vue (when surface renders through a JS framework)
+For every canonical role named by persona `runtime_roles` metadata,
+`developer_instructions` must direct the worker to consume and validate the
+parent-built per-surface packet, run a `persona-acknowledgement` stage that is
+explicitly `read-only`, edit only in the separate authorized implementation stage,
+and return the canonical durable compliance report. These exact protocol terms are
+machine-validated and must not be paraphrased. The worker
+may inspect metadata to validate the packet but must not silently replace it.
 
-Persona files are never copied into the adapter and never generated as `.codex/agents/*.toml`.
+Persona files and rule content are never copied into the adapter and are never
+generated as `.codex/agents/*.toml`.
 
 Rules:
 - Keep runtime-specific role summary short and scoped.
